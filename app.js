@@ -1,6 +1,10 @@
 
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbzlV0zRO394oDDD90NSCtoy2oTCKLQ_DNiP05Ayvy0nr7CHhGU8tG3lTDGbiDfsJmDg/exec";
 const SHARED_TOKEN = "shopSecret2025";
+
+// Make ENDPOINT and SHARED_TOKEN globally available for other modules
+window.ENDPOINT = ENDPOINT;
+window.SHARED_TOKEN = SHARED_TOKEN;
 const JSONP_TIMEOUT_MS = 20000;
 const activeSubmissions = new Set();
 

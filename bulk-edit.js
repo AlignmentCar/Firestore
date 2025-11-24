@@ -98,13 +98,10 @@ async function applyBulkCategoryUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) {
-      throw new Error('Not authenticated');
-    }
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     // ✅ Update each product in Firestore
     let successCount = 0;
@@ -240,11 +237,10 @@ async function applyBulkUnitTypeUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) throw new Error('Not authenticated');
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     let successCount = 0;
     for (const productId of bulkEditMode.selectedProducts) {
@@ -645,11 +641,10 @@ async function applyBulkSellingPriceUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) throw new Error('Not authenticated');
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     let successCount = 0;
     for (const productId of bulkEditMode.selectedProducts) {
@@ -794,13 +789,10 @@ async function applyBulkSizeUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) {
-      throw new Error('Not authenticated');
-    }
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     console.log(`📝 Updating size to "${size}" for ${count} products...`);
     
@@ -965,13 +957,10 @@ async function applyBulkBrandUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) {
-      throw new Error('Not authenticated');
-    }
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     console.log(`📝 Updating brand to "${brand}" for ${count} products...`);
     
@@ -1203,11 +1192,10 @@ async function adjustProductStock(productId, element) {
   showStockAnimation(element, operation, amount);
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) throw new Error('Not authenticated');
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     // Get product
     const product = cachedProducts.find(p => p.id === productId);
@@ -1293,13 +1281,10 @@ async function updateStockChanges() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Syncing...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) {
-      throw new Error('Not authenticated');
-    }
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     // ✅ Get all products with NUMERIC stock from webapp cache
     const productsToSync = [];
@@ -1504,13 +1489,10 @@ async function applyBulkStockStatusUpdate() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
   
   try {
-    const user = window.auth?.currentUser;
-    if (!user) {
-      throw new Error('Not authenticated');
-    }
-    
+    // Authentication removed - direct access allowed
     const { doc, setDoc } = window.firebaseImports;
-    const userId = user.uid;
+    // Use default tenant ID since authentication is removed
+    const userId = 'default_tenant';
     
     console.log(`📝 Updating stock status to "${status}" for ${count} products...`);
     
