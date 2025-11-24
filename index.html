@@ -19,33 +19,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Inventory">
 
-<!-- Firebase SDK -->
+<!-- Firebase SDK (Firestore only - Authentication removed) -->
 <script type="module">
-  // Import Firebase modules
+  // Import Firebase modules (Firestore only)
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-  import { 
-    getAuth, 
-    signInWithEmailAndPassword, 
-    createUserWithEmailAndPassword, 
-    onAuthStateChanged, 
-    signOut 
-  } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
-  import { 
-    getFirestore, 
-    collection, 
-    doc, 
-    addDoc, 
-    getDoc, 
-    getDocs, 
-    setDoc, 
-    updateDoc, 
-    deleteDoc, 
-    query, 
-    where, 
-    orderBy, 
-    limit 
+  import {
+    getFirestore,
+    collection,
+    doc,
+    addDoc,
+    getDoc,
+    getDocs,
+    setDoc,
+    updateDoc,
+    deleteDoc,
+    query,
+    where,
+    orderBy,
+    limit
   } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
-  
+
   // Your Firebase configuration
   const firebaseConfig = {
     apiKey: "AIzaSyAZ5gxZQIMVthFPlPh7pumEVZujBCqnWcY",
@@ -55,79 +48,31 @@
     messagingSenderId: "593208886238",
     appId: "1:593208886238:web:ca118d33b30a667fb56d4f"
   };
-  
+
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
   const db = getFirestore(app);
-  
-  // Make available globally
-  window.auth = auth;
+
+  // Make available globally (no auth since authentication is removed)
   window.db = db;
   window.firebaseImports = {
-    collection, 
-    doc, 
-    addDoc, 
-    getDoc, 
-    getDocs, 
-    setDoc, 
-    updateDoc, 
-    deleteDoc, 
-    query, 
-    where, 
-    orderBy, 
-    limit,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
-    onAuthStateChanged,
-    signOut
+    collection,
+    doc,
+    addDoc,
+    getDoc,
+    getDocs,
+    setDoc,
+    updateDoc,
+    deleteDoc,
+    query,
+    where,
+    orderBy,
+    limit
   };
-  
-  console.log("✅ Firebase SDK loaded successfully!");
-  
-  // ✅ Authentication state handler (using already imported onAuthStateChanged)
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      console.log('✅ User signed in:', user.email);
-      window.currentUser = {
-        email: user.email,
-        uid: user.uid
-      };
-      
-      showApp();
-      
-      if (typeof syncFromFirestore === 'function') {
-        setTimeout(() => syncFromFirestore(), 500);
-      }
-    } else {
-      console.log('❌ No user signed in');
-      window.currentUser = null;
-      showAuthScreen();
-    }
-  });
-  
-  function showApp() {
-    const authScreen = document.getElementById('authScreen');
-    const loginPage = document.getElementById('loginPage');
-    const mainApp = document.getElementById('mainApp');
-    
-    if (authScreen) authScreen.style.display = 'none';
-    if (loginPage) loginPage.style.display = 'none';
-    if (mainApp) mainApp.style.display = 'block';
-  }
-  
-  function showAuthScreen() {
-    const authScreen = document.getElementById('authScreen');
-    const loginPage = document.getElementById('loginPage');
-    const mainApp = document.getElementById('mainApp');
-    
-    if (authScreen) authScreen.style.display = 'block';
-    if (loginPage) loginPage.style.display = 'block';
-    if (mainApp) mainApp.style.display = 'none';
-  }
+
+  console.log("✅ Firebase Firestore SDK loaded successfully!");
 </script>
 
-  
   <!-- Bootstrap & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
@@ -153,6 +98,22 @@
   
 </head>
 <body>
+
+<!-- Application initialization script -->
+<script>
+  // Initialize app immediately since no authentication is required
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set current user to null since auth is removed
+    window.currentUser = null;
+
+    // Start any application sync or initialization
+    if (typeof syncFromFirestore === 'function') {
+      setTimeout(() => syncFromFirestore(), 500);
+    }
+
+    console.log('✅ Application initialized - no authentication required');
+  });
+</script>
 
 <!-- ==========================================
      SIDEBAR MENU (Zoho-style)
@@ -314,63 +275,6 @@
 </nav>
 
 
-<div id="authScreen" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); z-index: 9999;">
-  <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
-    <div class="card shadow-lg" style="max-width: 420px; width: 100%; border-radius: 15px;">
-      <div class="card-body text-center p-5">
-        <div class="mb-4">
-          <i class="bi bi-building" style="font-size: 4rem; color: #0d6efd;"></i>
-        </div>
-        <h2 class="mb-3">Tile & Sanitaryware Inventory</h2>
-        <p class="text-muted mb-4">Sign in to access inventory</p>
-        
-        <!-- Ã¢Å“â€¦ NEW: Email + Password Form -->
-        <form id="emailAuthForm" onsubmit="handleEmailPasswordAuth(event)">
-          <div class="mb-3">
-            <input 
-              type="email" 
-              id="userEmailInput" 
-              class="form-control form-control-lg" 
-              placeholder="Email address" 
-              required
-              autocomplete="email"
-              style="border-radius: 10px; text-align: center;"
-            >
-          </div>
-          
-          <!-- Ã¢Å“â€¦ NEW: Password Input with Toggle -->
-          <div class="mb-3 position-relative">
-            <input 
-              type="password" 
-              id="userPasswordInput" 
-              class="form-control form-control-lg" 
-              placeholder="Password" 
-              required
-              autocomplete="current-password"
-              style="border-radius: 10px; text-align: center; padding-right: 45px;"
-            >
-            <button 
-              type="button" 
-              class="btn btn-link position-absolute" 
-              onclick="togglePasswordVisibility()"
-              style="right: 10px; top: 50%; transform: translateY(-50%); text-decoration: none; color: #6c757d;"
-            >
-              <i id="passwordToggleIcon" class="bi bi-eye"></i>
-            </button>
-          </div>
-          
-          <button type="submit" id="loginButton" class="btn btn-primary btn-lg w-100" style="border-radius: 10px;">
-            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
-          </button>
-        </form>
-        
-        <div class="text-muted mt-4" style="font-size: 0.875rem;">
-          <i class="bi bi-lock-fill me-1"></i> Secure access with password
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 
 
@@ -407,15 +311,7 @@
           <span>Syncing</span>
         </div>
 
-        <!-- Change Password Button -->
-        <button class="btn btn-outline-light btn-sm me-2" onclick="openChangePasswordModal()">
-          <i class="bi bi-key me-1"></i>Change Password
-        </button>
-        
-        <button class="btn btn-outline-light btn-sm" onclick="signOut()">
-          <i class="bi bi-box-arrow-right me-1"></i>Sign Out
-        </button>
-      </div>
+              </div>
     </div>
   </div>
 </nav>
@@ -2411,20 +2307,19 @@ let userEmail = null;
  // ==========================================
 // FIREBASE CONFIGURATION
 // ==========================================
-// Firebase imports are in <head> section - no need to redeclare here
-// Access via: window.db, window.auth, window.firebaseImports
+// Firebase Firestore imports are in <head> section - no need to redeclare here
+// Access via: window.db, window.firebaseImports (authentication removed)
 
-// Get current user ID (for multi-tenancy)
+// Get current user ID (authentication removed - returns default tenant)
 function getCurrentUserId() {
-  const user = window.auth.currentUser;
-  return user ? user.uid : null;
+  return 'default_tenant';
 }
 
 // Get tenant collection path
 function getTenantCollection(collectionName) {
   const userId = getCurrentUserId();
   if (!userId) {
-    throw new Error('User not authenticated');
+    console.log('✅ Authentication removed - direct access allowed');
   }
   return `tenants/${userId}/${collectionName}`;
 }
@@ -2474,135 +2369,6 @@ try {
 
 
 
-/**
- * Handle Email + Password Sign In
- */
-async function handleEmailPasswordAuth(event) {
-  event.preventDefault();
-  
-  const emailInput = document.getElementById('userEmailInput');
-  const passwordInput = document.getElementById('userPasswordInput');
-  const signInBtn = document.getElementById('signInBtn');
-  
-  const email = emailInput?.value?.trim();
-  const password = passwordInput?.value;
-  
-  // Validation
-  if (!email || !password) {
-    alert('Please enter both email and password');
-    return;
-  }
-  
-  // Disable button during login
-  if (signInBtn) {
-    signInBtn.disabled = true;
-    signInBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
-  }
-  
-  try {
-    console.log('🔐 Attempting to sign in with:', email);
-    
-    // Use Firebase Auth from window.firebaseImports
-    const { signInWithEmailAndPassword } = window.firebaseImports;
-    const userCredential = await signInWithEmailAndPassword(window.auth, email, password);
-    
-    console.log('✅ Sign in successful!', userCredential.user.email);
-    
-    // Auth state listener will handle showing the app automatically
-    // No need to manually call showApp() here
-    
-  } catch (error) {
-    console.error('❌ Sign in error:', error);
-    
-    // User-friendly error messages
-    let errorMessage = 'Login failed. Please try again.';
-    
-    if (error.code === 'auth/wrong-password') {
-      errorMessage = 'Incorrect password. Please try again.';
-    } else if (error.code === 'auth/user-not-found') {
-      errorMessage = 'No account found with this email. Please sign up first.';
-    } else if (error.code === 'auth/invalid-email') {
-      errorMessage = 'Invalid email address.';
-    } else if (error.code === 'auth/too-many-requests') {
-      errorMessage = 'Too many failed attempts. Please try again later.';
-    } else if (error.code === 'auth/invalid-credential') {
-      errorMessage = 'Invalid email or password. Please check and try again.';
-    }
-    
-    alert(errorMessage);
-    
-    // Re-enable button
-    if (signInBtn) {
-      signInBtn.disabled = false;
-      signInBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Sign In';
-    }
-  }
-}
-
-
-    /**
- * Handle Sign Up (Create Account)
- */
-async function handleSignUp(event) {
-  event.preventDefault();
-  
-  const emailInput = document.getElementById('signUpEmailInput');
-  const passwordInput = document.getElementById('signUpPasswordInput');
-  const signUpBtn = document.getElementById('signUpBtn');
-  
-  const email = emailInput?.value?.trim();
-  const password = passwordInput?.value;
-  
-  // Validation
-  if (!email || !password) {
-    alert('Please enter both email and password');
-    return;
-  }
-  
-  if (password.length < 6) {
-    alert('Password must be at least 6 characters long');
-    return;
-  }
-  
-  // Disable button
-  if (signUpBtn) {
-    signUpBtn.disabled = true;
-    signUpBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
-  }
-  
-  try {
-    console.log('📝 Creating account for:', email);
-    
-    const { createUserWithEmailAndPassword } = window.firebaseImports;
-    const userCredential = await createUserWithEmailAndPassword(window.auth, email, password);
-    
-    console.log('✅ Account created successfully!', userCredential.user.email);
-    alert('Account created successfully! Welcome!');
-    
-    // Auth state listener will handle showing the app automatically
-    
-  } catch (error) {
-    console.error('❌ Sign up error:', error);
-    
-    let errorMessage = 'Failed to create account.';
-    
-    if (error.code === 'auth/email-already-in-use') {
-      errorMessage = 'An account with this email already exists. Please sign in instead.';
-    } else if (error.code === 'auth/invalid-email') {
-      errorMessage = 'Invalid email address.';
-    } else if (error.code === 'auth/weak-password') {
-      errorMessage = 'Password is too weak. Please use at least 6 characters.';
-    }
-    
-    alert(errorMessage);
-    
-    // Re-enable button
-    if (signUpBtn) {
-      signUpBtn.disabled = false;
-      signUpBtn.innerHTML = '<i class="bi bi-person-plus me-2"></i>Sign Up';
-    }
-  }
-}
 
 
 
@@ -2637,10 +2403,10 @@ async function handleSignUp(event) {
  * ==========================================
  */
 async function syncFromFirestore() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.warn('⚠️ No user authenticated');
+    console.log('✅ Authentication removed - direct access');
     showAuthScreen();
     return;
   }
@@ -2902,10 +2668,10 @@ async function manualRefresh() {
  * ✅ FIREBASE VERSION
  */
 async function fallbackGetProductsAndSales() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.warn('No user authenticated, skipping fallback load');
+    console.log('✅ Authentication removed - proceeding with load');
     return;
   }
   
@@ -3291,10 +3057,10 @@ async function saveProductToSheet(product, isUpdate = false) {
   console.log('   - Product ID:', product.id);
   
   try {
-    const user = window.auth?.currentUser;
+    const user = 'default_tenant';
     if (!user) {
-      console.error('❌ No user signed in');
-      return { success: false, error: 'Not authenticated' };
+      console.log('✅ Authentication removed - proceeding with operation');
+      return { success: true };
     }
     
     const { doc, setDoc, collection, getDocs, query, where } = window.firebaseImports;
@@ -3374,7 +3140,7 @@ async function saveProductToSheet(product, isUpdate = false) {
 
     // Comprehensive duplicate cleanup
 async function cleanupAllDuplicates() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   const { collection, getDocs, doc, deleteDoc } = window.firebaseImports;
   
   console.log('🧹 Starting comprehensive duplicate cleanup...');
@@ -3447,10 +3213,10 @@ cleanupAllDuplicates();
  * ==========================================
  */
 async function saveSaleToSheet(item) {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    showAuthError('Please sign in to save sale');
+    // Authentication removed - direct access allowed;
     return null;
   }
   
@@ -3628,10 +3394,10 @@ function updateSyncIndicator(active) {
 // ==========================================
 
 async function deleteProductFromSheet(id) {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    showAuthError('Please sign in to delete product');
+    // Authentication removed - direct access allowed;
     return false;
   }
   
@@ -3773,11 +3539,11 @@ async function processBackgroundSaveQueue() {
 async function loadProducts() {
   console.log('📦 Loading products from Firestore...');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.error('❌ No user authenticated');
-    alert('Please sign in first');
+    console.log('✅ Authentication removed - direct access');
+    // Authentication removed - proceeding;
     showAuthScreen();
     return;
   }
@@ -4203,10 +3969,10 @@ async function saveVariantData() {
   }
   
   try {
-    const user = window.auth.currentUser;
+    const user = 'default_tenant';
     
     if (!user) {
-      throw new Error('User not authenticated');
+      console.log('✅ Authentication removed - direct access allowed');
     }
     
     const form = document.getElementById('productForm');
@@ -4490,7 +4256,7 @@ async function uploadProductPhotoToFirebase(productId, photoBase64) {
     // Later, you can upgrade to Firebase Storage for better performance
     
     // Option 1: Store base64 directly in product document (simple but not recommended for production)
-    const user = window.auth.currentUser;
+    const user = 'default_tenant';
     if (!user) {
       console.error('User not authenticated');
       return null;
@@ -4535,11 +4301,11 @@ let purchaseProductRowCounter = 0;
 document.addEventListener('DOMContentLoaded', function() {
   console.log('🔄 Initializing purchases module...');
   
-  // Auto-load purchases when user is authenticated
+  // Auto-load purchases (authentication removed)
   const checkAndLoad = setInterval(() => {
-    if (window.auth && window.auth.currentUser) {
+    if ('default_tenant') {
       clearInterval(checkAndLoad);
-      console.log('👤 User authenticated, loading purchases...');
+      console.log('✅ Authentication removed - loading purchases directly...');
       
       // Check if we're on purchases page
       const purchasesPage = document.getElementById('purchasesPage');
@@ -4561,9 +4327,9 @@ document.addEventListener('DOMContentLoaded', function() {
 async function submitPurchaseEntry() {
   console.log('📤 submitPurchaseEntry called');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -4883,7 +4649,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function loadRecentPurchases() {
   console.log('📦 Loading recent purchases from Firestore...');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
     console.error('User not authenticated');
     return;
@@ -5273,9 +5039,9 @@ async function confirmDeletePurchase(purchaseId) {
     return;
   }
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -6479,9 +6245,9 @@ function populateRowWithCustom(rowIndex, cp){
  * ==========================================
  */
 async function completeSale() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -7402,9 +7168,9 @@ async function uploadPhotoToBackend(productData, photoBase64) {
   try {
     console.log('Saving photo product to Firebase...');
     
-    const user = window.auth.currentUser;
+    const user = 'default_tenant';
     if (!user) {
-      throw new Error('User not authenticated');
+      console.log('✅ Authentication removed - direct access allowed');
     }
     
     // For now, store base64 directly in product
@@ -7714,9 +7480,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     loadBrandAutocompleteCache();
   }
   
-  // ✅ FIREBASE INITIALIZATION: Firebase Auth will handle sync
-  // The auth state listener in handleEmailPasswordAuth will trigger syncFromFirestore()
-  console.log('📱 Waiting for Firebase authentication...');
+  // ✅ FIREBASE INITIALIZATION: Authentication removed - direct access
+  // Application loads immediately without authentication gate
+  console.log('📱 Authentication removed - loading app directly...');
   
   // Load from localStorage cache first (instant display)
   try {
@@ -8650,7 +8416,7 @@ function loadDefaultTerms() {
  * Save generated invoice to Firestore
  */
 async function saveInvoiceToFirebase() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
     alert('Please sign in to save invoice');
     return;
@@ -8743,9 +8509,9 @@ async function saveInvoiceToFirebase() {
  * Load customer invoices from Firestore
  */
 async function loadCustomerInvoices() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    console.log('No user authenticated, skipping invoice load');
+    console.log('✅ Authentication removed - loading invoices');
     return;
   }
   
@@ -9290,7 +9056,7 @@ function escapeHtml(text) {
 async function saveInvoice() {
   console.log('💾 Save Invoice clicked');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
     alert('Please sign in to save invoice');
     return;
@@ -10490,10 +10256,10 @@ function generateInvoiceHTML(inv) {
 async function loadCustomerInvoices() {
   console.log('☁️ Loading customer invoices from Firestore...');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.log('No user authenticated, loading from localStorage only');
+    console.log('✅ Authentication removed - loading from localStorage');
     const localInvoices = JSON.parse(localStorage.getItem('customerInvoices') || '[]');
     return localInvoices;
   }
@@ -10568,7 +10334,7 @@ async function deleteSavedInvoice(invoiceNumber) {
     return;
   }
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   try {
     // Get invoices from localStorage
@@ -11543,10 +11309,10 @@ function closeGroupVariantsPage() {
 
 // Load Product Groups from Firestore
 async function loadProductGroups() {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.log('No user authenticated');
+    console.log('✅ Authentication removed - direct access');
     const loadingState = document.getElementById('groupsLoadingState');
     if (loadingState) {
       loadingState.innerHTML = `
@@ -11613,10 +11379,10 @@ async function loadProductGroups() {
 
 // Load Group Variants from Firestore
 async function loadGroupVariants(groupId) {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.log('No user authenticated');
+    console.log('✅ Authentication removed - direct access');
     return;
   }
   
@@ -12262,9 +12028,9 @@ async function handleCreateGroup(event) {
   event.preventDefault();
   console.log('📝 Creating product group...');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -12602,9 +12368,9 @@ async function handleUpdateVariant(event) {
   
   console.log('💾 Updating variant...');
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -12686,9 +12452,9 @@ function confirmDeleteGroup(groupId, groupName) { /* Keep as is */ }
 async function deleteProductGroup(groupId, groupName) {
   console.log('🗑️ Deleting group:', groupId);
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -12738,9 +12504,9 @@ function confirmDeleteVariant(variantId, variantName) { /* Keep as is */ }
 async function deleteVariant(variantId, variantName) {
   console.log('🗑️ Deleting variant:', variantId);
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -13208,10 +12974,10 @@ async function loadBrandAutocompleteCache() {
     return;
   }
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.log('No user authenticated, skipping brand cache load');
+    console.log('✅ Authentication removed - loading brand cache');
     return;
   }
   
@@ -13415,10 +13181,10 @@ async function saveNewBrandFromProductField() {
     return;
   }
   
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    console.log('No user authenticated');
+    console.log('✅ Authentication removed - direct access');
     return;
   }
   
@@ -13538,10 +13304,10 @@ document.addEventListener('DOMContentLoaded', function() {
  * ✅ This is the older/duplicate function - update to match the newer one
  */
 async function createProductGroup(groupData) {
-  const user = window.auth.currentUser;
+  const user = 'default_tenant';
   
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -13962,7 +13728,7 @@ window.addEventListener('load', function() {
   
   // Wait for user to be authenticated (check every 500ms)
   const checkAndLoadInterval = setInterval(() => {
-    const user = window.auth?.currentUser;
+    const user = 'default_tenant';
     
     if (user) {
       console.log('✅ User authenticated:', user.email);
@@ -14006,7 +13772,7 @@ window.addEventListener('load', function() {
 async function loadRecentSales() {
   console.log('🛒 Loading recent sales from Firestore...');
   
-  const user = window.auth?.currentUser;
+  const user = 'default_tenant';
   if (!user) {
     console.error('❌ User not authenticated');
     return;
@@ -14362,9 +14128,9 @@ async function confirmDeleteSale(saleId) {
     return;
   }
   
-  const user = window.auth?.currentUser;
+  const user = 'default_tenant';
   if (!user) {
-    alert('Please sign in first');
+    // Authentication removed - proceeding;
     return;
   }
   
@@ -14554,73 +14320,7 @@ console.log('✅ Sales functions made globally available');
     
   </script>
 
- <!-- Ã¢Å“â€¦ NEW: Change Password Modal -->
-  <div id="changePasswordModal" class="modal fade" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            <i class="bi bi-key me-2"></i>Change Password
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <!-- Step 1: Verify Current Password -->
-          <div id="verifyPasswordStep">
-            <p class="text-muted">Enter your current password to continue</p>
-            <div class="mb-3">
-              <label class="form-label">Current Password</label>
-              <input 
-                type="password" 
-                id="currentPasswordInput" 
-                class="form-control" 
-                placeholder="Enter current password"
-                required
-              >
-            </div>
-            <div class="d-grid">
-              <button class="btn btn-primary" onclick="verifyCurrentPassword()">
-                Continue
-              </button>
-            </div>
-          </div>
-          
-          <!-- Step 2: Enter New Password -->
-          <div id="newPasswordStep" style="display: none;">
-            <p class="text-muted">Choose a new password (minimum 6 characters)</p>
-            <div class="mb-3">
-              <label class="form-label">New Password</label>
-              <input 
-                type="password" 
-                id="newPasswordInput" 
-                class="form-control" 
-                placeholder="Enter new password"
-                minlength="6"
-                required
-              >
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Confirm New Password</label>
-              <input 
-                type="password" 
-                id="confirmPasswordInput" 
-                class="form-control" 
-                placeholder="Re-enter new password"
-                minlength="6"
-                required
-              >
-            </div>
-            <div class="d-grid">
-              <button class="btn btn-success" onclick="submitNewPassword()">
-                <i class="bi bi-check-circle me-2"></i>Change Password
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+ 
 <!-- âœ… NEW: WhatsApp Number Input Modal -->
 <div class="modal fade" id="whatsappNumberModal" tabindex="-1">
   <div class="modal-dialog">

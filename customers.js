@@ -91,9 +91,9 @@ function navigateToCustomers() {
 async function loadCustomers() {
   try {
     console.log('📡 Fetching customers from server...');
-    
-    // Build URL with authentication
-    const url = `${GOOGLE_SCRIPT_URL}?action=getCustomers&email=${encodeURIComponent(userEmail)}&hash=${encodeURIComponent(userHash)}&t=${Date.now()}`;
+
+    // Build URL with SHARED_TOKEN authentication (Firebase auth removed)
+    const url = `${ENDPOINT}?action=getCustomers&token=${encodeURIComponent(SHARED_TOKEN)}&t=${Date.now()}`;
     
     // Fetch data
     const response = await fetch(url);
@@ -395,11 +395,10 @@ async function saveCustomer() {
   // Get customer type (which radio button is checked)
   const customerType = document.getElementById('typeBusiness').checked ? 'Business' : 'Individual';
   
-  // ✅ FIX: Rename customer email field to avoid conflict
+  // ✅ Use SHARED_TOKEN for API authentication (Firebase auth removed)
   const customerData = {
     action: currentCustomerId ? 'updateCustomer' : 'addCustomer',
-    email: userEmail,                    // User email for authentication
-    hash: userHash,                      // User hash for authentication
+    token: SHARED_TOKEN,                 // API token for authentication
     customerId: currentCustomerId || '',
     customerType: customerType,
     customerName: customerName,
@@ -420,7 +419,7 @@ async function saveCustomer() {
     console.log('Sending customer data to server...');
     console.log('Data being sent:', Object.fromEntries(formData));
     
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await fetch(ENDPOINT, {
       method: 'POST',
       body: formData
     });
@@ -473,15 +472,14 @@ async function deleteCustomer(customerId) {
   console.log('🗑️ Deleting customer:', customerId);
   
   try {
-    // Prepare form data
+    // Prepare form data with SHARED_TOKEN authentication (Firebase auth removed)
     const formData = new URLSearchParams();
     formData.append('action', 'deleteCustomer');
-    formData.append('email', userEmail);
-    formData.append('hash', userHash);
+    formData.append('token', SHARED_TOKEN);
     formData.append('customerId', customerId);
     
     // Send to backend
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await fetch(ENDPOINT, {
       method: 'POST',
       body: formData
     });
@@ -596,8 +594,8 @@ async function loadCustomerTransactions(customerId) {
   container.innerHTML = '<p class="text-center text-muted"><i class="spinner-border spinner-border-sm"></i> Loading transactions...</p>';
   
   try {
-    // Fetch transactions from backend
-    const url = `${GOOGLE_SCRIPT_URL}?action=getCustomerTransactions&customerId=${encodeURIComponent(customerId)}&t=${Date.now()}`;
+    // Fetch transactions from backend with SHARED_TOKEN authentication (Firebase auth removed)
+    const url = `${ENDPOINT}?action=getCustomerTransactions&customerId=${encodeURIComponent(customerId)}&token=${encodeURIComponent(SHARED_TOKEN)}&t=${Date.now()}`;
     
     const response = await fetch(url);
     const data = await response.json();
